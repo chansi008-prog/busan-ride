@@ -57,6 +57,8 @@ input{flex:1;accent-color:#ffcf2e;height:44px}
 @media(max-width:759px){#ga{left:auto;right:16px;top:208px;width:150px;transform:none}#ga i{width:30px;margin-left:-15px}}@media(min-width:600px) and (max-height:480px){#ga{left:50%;right:auto;top:96px;transform:translateX(-50%)}}
 #song{position:fixed;z-index:3;right:16px;bottom:16px;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);background:#0b2f45;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}#song[hidden]{display:none}#song .row{display:flex;gap:8px;justify-content:space-between;align-items:center}#song h2{font-size:26px;margin:0}#song button{background:#1b4a66}#song .row:nth-child(2) button{flex:1;padding:0 8px}#song #st{background:#ffcf2e;color:#3a2600}#song label{background:#1b4a66;flex:none;position:static;width:auto}#sl{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow-y:auto;min-height:60px}#sl button{text-align:left;min-height:48px;flex:none}#sl button[aria-pressed=true]{background:#fff;color:#0b2f45}#sc{font-size:11px;font-weight:500;margin:0}#sc a{color:#ffe08a}
 @media(orientation:landscape){#mapv{flex-direction:row}#mp{width:340px;max-height:none}#ml{flex:1}}
+#pb{background:#ff8a70;color:#2a0f08}@media(max-width:599px){#ctl{grid-template-columns:repeat(4,minmax(0,1fr))!important}#pb{grid-column:span 2}#crew{max-height:calc(100% - 640px)!important}}@media(min-width:600px) and (max-height:480px){#pb{position:fixed;right:16px;bottom:124px;padding:0 20px!important}}
+#pau{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#0b1c3a99}#pau[hidden]{display:none}#pau>div{width:min(440px,100%);background:#0b2f45;border-radius:24px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:12px}#pau h2{font-size:30px}#pau p{margin:0}#pau button{min-height:60px;font-size:20px;background:#1b4a66}#pau #pgo{background:#ffcf2e;color:#3a2600}
 </style>
 </head>
 <body>
@@ -68,7 +70,7 @@ input{flex:1;accent-color:#ffcf2e;height:44px}
 <div id="bot">
 <div id="num"><div><div class="n" id="spd">0</div>km/h</div><div><div class="n" id="rpm">0</div>rpm</div><div><div class="n" id="res">3</div>저항</div><div><div class="n" id="coin">0</div>코인</div></div>
 <label for="ped">페달<input id="ped" type="range" min="0" max="120" value="82" aria-label="페달 회전수"></label>
-<div id="ctl"><button id="rd" aria-label="저항 손잡이 한 단 풀기">저항 −</button><button id="ru" aria-label="저항 손잡이 한 단 조이기">저항 +</button><button id="shopb">상점</button><button id="course">코스</button><button id="mus" aria-pressed="false">음악 켜기</button><button id="mlb">곡 고르기</button><button id="tod">해 질 녘</button><button id="cam">시점</button><button id="bdo" aria-pressed="false">몸 조종</button><button id="tgo">함께 타기</button></div>
+<div id="ctl"><button id="pb">멈추기</button><button id="rd" aria-label="저항 손잡이 한 단 풀기">저항 −</button><button id="ru" aria-label="저항 손잡이 한 단 조이기">저항 +</button><button id="shopb">상점</button><button id="course">코스</button><button id="mus" aria-pressed="false">음악 켜기</button><button id="mlb">곡 고르기</button><button id="tod">해 질 녘</button><button id="cam">시점</button><button id="bdo" aria-pressed="false">몸 조종</button><button id="tgo">함께 타기</button></div>
 </div>
 <section id="store" hidden aria-label="상점">
 <div class="row"><h2 class="n">상점</h2><span><b id="mon">0</b> 코인</span><button id="close">닫기</button></div>
@@ -77,6 +79,7 @@ input{flex:1;accent-color:#ffcf2e;height:44px}
 <button id="buy"></button>
 </section>
 <section id="fin" hidden aria-label="도착"><h2 class="n" id="fint"></h2><p id="fins"></p><div><button id="again">한 번 더</button><button id="next"></button></div><button id="pick">지도에서 고르기</button><p id="finc" role="status"></p></section>
+<section id="pau" hidden role="dialog" aria-modal="true" aria-label="잠깐 멈춤"><div><h2 class="n">잠깐 멈췄어요</h2><p id="pd"></p><p id="pn"></p><button id="pgo">계속 달리기</button><button id="pq">그만 타기</button></div></section>
 <div id="tags" aria-hidden="true"></div><div id="crew" hidden></div>
 <section id="tog" hidden aria-label="함께 타기"><div class="row"><h2 class="n">함께 타기</h2><button id="tgx">닫기</button></div><p id="tgm" role="status"></p><div id="tgb"></div></section>
 <div id="ga" hidden aria-hidden="true"><i></i><b></b></div>
@@ -205,7 +208,7 @@ const wv=ZONE.find(q=>q.wave&&s>q.s-50&&s<q.e),z=ZONE.find(q=>!q.wave&&s>q.s-70&
 const fit=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;const w=innerWidth,h=innerHeight;if(shop){if(w>h)cam.setViewOffset(w,h,w*.22,0,w,h);else cam.setViewOffset(w,h,0,h*.25,w,h)}else cam.clearViewOffset();cam.updateProjectionMatrix()};addEventListener('resize',fit);fit();
 $('tod').onclick=()=>{const k=Object.keys(MODE);setMode(k[(k.indexOf(mode)+1)%k.length])};$('cam').onclick=()=>{view=(view+1)%3;snap=true};$('again').onclick=()=>ride(rideKey(),null,Math.max(v,rpm*.05));$('next').onclick=()=>go(nextOf(ck));
 const setR=d=>{res=cl(res+d,1,7);$('res').textContent=res};$('ru').onclick=()=>setR(1);$('rd').onclick=()=>setR(-1);
-addEventListener('keydown',e=>{if(!$('bod').hidden){if(e.key==='Escape')$('bod').hidden=true;return}if(TG.open){if(e.key==='Escape')TG.show(false);return}if(!$('song').hidden){if(e.key==='Escape')songP(false);return}if(mapOn){if(e.key==='Escape'&&!$('mx').hidden)closeMap();return}if(shop){if(e.key==='Escape')open(false);return}if(e.target.id==='ped')return;const d={ArrowUp:5,ArrowDown:-5}[e.key];if(d){$('ped').value=+$('ped').value+d;e.preventDefault()}});
+addEventListener('keydown',e=>{if(paused){if(e.key==='Escape')pause(false);return}if(!$('bod').hidden){if(e.key==='Escape')$('bod').hidden=true;return}if(TG.open){if(e.key==='Escape')TG.show(false);return}if(!$('song').hidden){if(e.key==='Escape')songP(false);return}if(mapOn){if(e.key==='Escape'&&!$('mx').hidden)closeMap();return}if(shop){if(e.key==='Escape')open(false);return}if(e.target.id==='ped')return;const d={ArrowUp:5,ArrowDown:-5}[e.key];if(d){$('ped').value=+$('ped').value+d;e.preventDefault()}});
 let m0='dusk';try{m0=localStorage.getItem('busan-ride-tod')||m0}catch(e){}setMode(MODE[m0]?m0:'dusk');
 
 // ---------- 음악: 한 곡씩 내려받아 틀고, 끝나면 섞인 순서로 다음 곡. 켬/끔, 크기는 이 브라우저에 저장 ----------
@@ -213,12 +216,12 @@ const SONG=['바닷바람 출발','광안리 아침','달맞이 오르막','낙�
 let MU={on:true,vol:60};try{const q=JSON.parse(localStorage.getItem(MKEY));if(q&&typeof q.on==='boolean'&&Number.isFinite(q.vol))MU={on:q.on,vol:cl(q.vol,0,100)}}catch(e){}
 const au=new Audio();au.preload='none';let order=SONG.map((_,i)=>i).sort(()=>Math.random()-.5),oi=0,mbad=0,mready=false;
 // 소리 크기는 소리 장치의 음량 조절(gain)로 바꾼다: 아이폰과 아이패드는 audio.volume이 듣지 않는다
-let actx,again,duck=false;const vol=()=>{const q=(MU.vol/100)**1.6*(duck?.4:1);if(again)again.gain.setTargetAtTime(q,actx.currentTime,.08);else au.volume=q};
+let paused=false,actx,again,duck=false;const vol=()=>{const q=(MU.vol/100)**1.6*(duck?.4:1);if(again)again.gain.setTargetAtTime(q,actx.currentTime,.08);else au.volume=q};
 const wire=()=>{if(actx)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{actx=new A();again=actx.createGain();again.gain.value=0;actx.createMediaElementSource(au).connect(again);again.connect(actx.destination);au.volume=1}catch(e){actx=again=null}};
 const drawM=()=>{$('mus').textContent=$('st').textContent=MU.on?'음악 끄기':'음악 켜기';$('mus').setAttribute('aria-pressed',MU.on);$('sv').value=MU.vol;$('sl').innerHTML=SONG.map((n,i)=>`<button data-m="${i}" aria-pressed="${order[oi]===i}">${n}</button>`).join('')};
 const saveM=()=>{try{localStorage.setItem(MKEY,JSON.stringify(MU))}catch(e){}};
 // 달리기 시작을 누른 뒤에만 소리를 낸다(브라우저 규칙)
-function playM(q){if(q!=null){oi=(q+SONG.length)%SONG.length;au.src=`music/${String(order[oi]+1).padStart(2,'0')}.m4a`;say(`음악: ${SONG[order[oi]]}`,performance.now()/1000)}drawM();if(!MU.on||!mready||document.hidden)return;if(!au.getAttribute('src'))return playM(oi);wire();actx?.resume?.();vol();au.play().then(()=>{mbad=0}).catch(e=>{if(e.name==='NotAllowedError'||e.name==='AbortError')return;if(++mbad<SONG.length)playM(oi+1)})}
+function playM(q){if(q!=null){oi=(q+SONG.length)%SONG.length;au.src=`music/${String(order[oi]+1).padStart(2,'0')}.m4a`;say(`음악: ${SONG[order[oi]]}`,performance.now()/1000)}drawM();if(!MU.on||!mready||paused||document.hidden)return;if(!au.getAttribute('src'))return playM(oi);wire();actx?.resume?.();vol();au.play().then(()=>{mbad=0}).catch(e=>{if(e.name==='NotAllowedError'||e.name==='AbortError')return;if(++mbad<SONG.length)playM(oi+1)})}
 const setM=on=>{MU.on=on;saveM();if(on){mready=true;playM()}else{au.pause();drawM()}};
 au.onended=()=>playM(oi+1);
 $('mus').onclick=$('st').onclick=()=>setM(!MU.on);$('sn').onclick=()=>{MU.on=mready=true;saveM();playM(oi+1)};$('sp').onclick=()=>{MU.on=mready=true;saveM();playM(oi-1)};
@@ -236,10 +239,10 @@ document.querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{BD.sens=b.datas
 
 // ---------- 함께 타기 ----------
 // 친구 옆으로 옮긴다. 건너뛴 거리는 skip에 모아 두고 달린 거리에서 뺀다. f: 도착할 자리를 그때 계산해 돌려준다
-async function jump(k,t,f){if(busy)return;mready=true;playM();mark();if(mapOn)closeMap();if(shop)open(false);let p0=6;if(!K||done||k!==ck){const in1=K&&!done&&tour&&TOUR[tour].ks.includes(k);if(in1)p0=before(tour,ck)+s;else{tour=t&&TOUR[t].ks.includes(k)?t:null;skip=0;p0=6;sumD=sumT=0}
+async function jump(k,t,f){if(busy)return;if(paused)pause(false);mready=true;playM();mark();if(mapOn)closeMap();if(shop)open(false);let p0=6;if(!K||done||k!==ck){const in1=K&&!done&&tour&&TOUR[tour].ks.includes(k);if(in1)p0=before(tour,ck)+s;else{tour=t&&TOUR[t].ks.includes(k)?t:null;skip=0;p0=6;sumD=sumT=0}
 await setCourse(k,{v,tm:in1?tm:0});od=0}else p0=before(tour,ck)+s;
 const q=f();s=cl(q.s,6,K.L-40);skip+=before(tour,ck)+s-p0;v=Math.max(v,q.v);sideX=sideT=q.o-baseAt(s);sideV=0;snap=true;hill=null;coins.forEach(c=>{if(c.s<s)c.got=true});sec=COURSE[ck].stops.length-1;while(sec&&COURSE[ck].stops[sec][1]*K.L>s+1)sec--;$('sec').textContent=COURSE[ck].stops[sec][0];const p=at(s).p;w.lod(p.x,p.z,true)}
-const TG=together({wallet:()=>W,say:m=>say(m,performance.now()/1000),state:()=>({k:mapOn||busy||!K?null:ck,t:tour,s,v:done?0:v,o:offN,r:rpm}),known:k=>!!COURSE[k],tourOk:t=>!!TOUR[t],label:k=>COURSE[k].n,width:(k,q)=>at(q).w,jump,rider,place,mapOn:()=>mapOn||shop,talk:q=>{if(q!==duck){duck=q;vol()}}});
+const TG=together({wallet:()=>W,say:m=>say(m,performance.now()/1000),state:()=>({k:mapOn||busy||!K?null:ck,t:tour,s,v:done||paused?0:v,o:offN,r:rpm}),known:k=>!!COURSE[k],tourOk:t=>!!TOUR[t],label:k=>COURSE[k].n,width:(k,q)=>at(q).w,jump,rider,place,mapOn:()=>mapOn||shop,talk:q=>{if(q!==duck){duck=q;vol()}}});
 $('tgo').onclick=$('mtg').onclick=()=>TG.show(true);
 
 // ---------- 지도에서 코스 고르기: COURSE에 코스를 더하면 지도와 목록에 저절로 나온다 ----------
@@ -266,10 +269,17 @@ ms.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const u=mv.w/ms.cl
 ms.onpointerup=ms.onpointercancel=ms.onpointerleave=e=>{if(e.type==='pointerleave'&&ms.hasPointerCapture(e.pointerId))return;pt.delete(e.pointerId)};
 // 출발점이 가까우면 그 코스, 아니면 가까운 길. 겹친 곳은 누를 때마다 다음 코스
 ms.onclick=e=>{if(mvd>6)return;const u=mv.w/ms.clientWidth,q=new DOMPoint(e.clientX,e.clientY).matrixTransform(ms.getScreenCTM().inverse()),ks=Object.keys(COURSE),d=p=>Math.hypot(p.x-q.x,p.z-q.y)/u;let c=ks.filter(k=>d(INFO[k].P[0])<22);if(!c.length)c=ks.filter(k=>INFO[k].P.some(p=>d(p)<20));if(c.length)pickMap(c[(c.indexOf(sel)+1)%c.length])}}
+// ---------- 멈추기와 그만 타기 ----------
+function pause(q){if(q===paused||q&&(busy||mapOn||shop||!K))return;paused=q;$('pau').hidden=!q;
+if(q){mark();au.pause();const d=Math.max(0,before(tour,ck)+s-skip),t=tm,far1=before(tour,ck)+s>=100;$('pd').textContent=`${(d/1000).toFixed(1)} km, ${t>=3600?(t/3600|0)+'시간 ':''}${t/60%60|0}분 ${t%60|0}초 달렸어요`;$('pn').textContent=done?'이 코스는 끝까지 달렸어요.':far1?'그만 타도 이 자리를 기억해요. 다음에 이어서 달릴 수 있어요.':'100 m가 안 돼서, 그만 타면 다음에 처음부터 달려요.';$('pgo').focus({preventScroll:true})}
+else{last=performance.now()/1000;if(done)done=last;playM();$('pb').focus({preventScroll:true})}}
+// 그만 타기: 자리를 저장하고 음악, 카메라, 함께 타는 방을 모두 끈 뒤 첫 지도로 간다
+function quit(){const k=rideKey();mark();paused=false;$('pau').hidden=true;au.pause();mready=false;if(BD.state!=='off')BD.stop();if(TG.room)TG.leave(true);v=0;openMap(true);pickMap(k)}
+$('pb').onclick=()=>pause(true);$('pgo').onclick=()=>pause(false);$('pq').onclick=quit;
 addEventListener('resize',()=>{if(mapOn)drawMap()});
 let slow=0,qual=0,man=false;const auto=dt=>{slow+=((dt>.034?1:0)-slow)*.012;if(slow>.6&&qual<3){qual++;slow=0;w.quality(qual);ren.setPixelRatio(Math.min(devicePixelRatio,[pr,1.15,1,.8][qual]));fit()}};
 window.__t={TG,BD,get co(){return{coins,ZONE,bk}},roam:q=>roam(q),jump,get ex(){return{skip,od,offN,sideX,sideT,sideV,lean,rpm}},au,get mu(){return{...MU,song:SONG[order[oi]],oi,gain:again?.gain.value,ctx:actx?.state}},get w(){return w},get st(){return{ck,tour,s,tm,v,sec,done,busy,sumD,SV}},ride,ren,sc,cam,T,setMode,setCourse,step,at:q=>at(q),set:(q,vw)=>{s=q;view=vw||0;v=7.5;rpm=82;snap=true;const p=at(s).p;w.lod(p.x,p.z,true)},hold:q=>{man=q;if(q&&mapOn)closeMap()},shot:(q,vw,t=50)=>{man=true;__t.set(q,vw);for(let i=0;i<3;i++)step(.016,t+i*.016);ren.render(sc,cam);return[...at(s).p.toArray().map(Math.round),ren.info.render.calls,ren.info.render.triangles]},free:(p,l,t=50)=>{man=true;const a=at(s);cam.position.set(...p);cam.lookAt(...l);cam.near=2;cam.updateProjectionMatrix();w.lod(p[0],p[2],true);w.frame(t,cam,a,.016);w.cull(cam);ren.render(sc,cam)}};
-ren.setAnimationLoop(ms=>{if(man||mapOn||busy||!K)return;const now=ms/1000,dt=cl(now-last,0,.05);last=now;step(dt,now);if(s>K.L*.45)prefetch();ren.render(sc,cam);if(now>8)auto(dt)});
+ren.setAnimationLoop(ms=>{if(man||mapOn||busy||paused||!K)return;const now=ms/1000,dt=cl(now-last,0,.05);last=now;step(dt,now);if(s>K.L*.45)prefetch();ren.render(sc,cam);if(now>8)auto(dt)});
 $('wait').hidden=true;openMap(true);
 </script>
 </body>

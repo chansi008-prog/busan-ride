@@ -129,4 +129,4 @@ export function together(api){
   $('tgx').onclick=()=>show(false);
   addEventListener('pagehide',()=>{call?.close()});
   if(asked&&/^\d{6}$/.test(asked))setTimeout(()=>show(true),300);else asked=null;
-  return{show,frame,crew,get open(){return open},get room(){return room},look:()=>{if(room&&db){const l=look();if(l.sex!==mine.sex||l.wear!==mine.wear||l.ride!==mine.ride){mine={...mine,...l};db.update(rp('m/'+me()),l).catch(()=>{})}}},_:{get db(){return db},get M(){return M},R,get call(){return call},act,enter,beside,tick,get code(){return code},get fr(){return fr},get req(){return req},get inv(){return inv},gap}}}
+  return{show,frame,crew,leave,get open(){return open},get room(){return room},look:()=>{if(room&&db){const l=look();if(l.sex!==mine.sex||l.wear!==mine.wear||l.ride!==mine.ride){mine={...mine,...l};db.update(rp('m/'+me()),l).catch(()=>{})}}},_:{get db(){return db},get M(){return M},R,get call(){return call},act,enter,beside,tick,get code(){return code},get fr(){return fr},get req(){return req},get inv(){return inv},gap}}}
