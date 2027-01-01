@@ -1,0 +1,93 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "bike": {
+      "codes": {
+        "$c": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+          ".validate": "$c.matches(/^[0-9]{8}$/)"
+        }
+      },
+      "users": {
+        "$u": {
+          ".read": "auth != null && (auth.uid === $u || root.child('bike/fr').child($u).child(auth.uid).exists())",
+          ".write": "auth != null && auth.uid === $u",
+          ".validate": "!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 12)"
+        }
+      },
+      "fr": {
+        "$u": {
+          ".read": "auth != null && auth.uid === $u",
+          "$f": {
+            ".write": "auth != null && (auth.uid === $u || (auth.uid === $f && (!newData.exists() || root.child('bike/req').child($f).child($u).exists())))",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+          }
+        }
+      },
+      "req": {
+        "$u": {
+          ".read": "auth != null && auth.uid === $u",
+          "$f": {
+            ".write": "auth != null && (auth.uid === $f || (auth.uid === $u && !newData.exists()))",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+          }
+        }
+      },
+      "inv": {
+        "$u": {
+          ".read": "auth != null && auth.uid === $u",
+          "$f": {
+            ".write": "auth != null && ((auth.uid === $f && root.child('bike/fr').child($u).child($f).exists()) || (auth.uid === $u && !newData.exists()))",
+            ".validate": "newData.hasChildren(['n','room','at']) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('room').isString() && newData.child('room').val().matches(/^[0-9]{6}$/) && newData.child('at').val() === now"
+          }
+        }
+      },
+      "rooms": {
+        ".indexOn": [
+          "meta/created"
+        ],
+        ".read": "auth != null && query.orderByChild === 'meta/created' && query.endAt <= now - 86400000",
+        "$code": {
+          ".write": "auth != null && ((!data.exists() && newData.child('meta/host').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('meta/host').val() === auth.uid || data.child('meta/created').val() < now - 86400000)))",
+          ".validate": "$code.matches(/^[0-9]{6}$/)",
+          "meta": {
+            ".read": "auth != null"
+          },
+          "ban": {
+            "$u": {
+              ".read": "auth != null && auth.uid === $u",
+              ".write": "auth != null && root.child('bike/rooms/'+$code).child('meta/host').val() === auth.uid"
+            }
+          },
+          "m": {
+            ".read": "auth != null && root.child('bike/rooms/'+$code).child('m').child(auth.uid).exists()",
+            "$u": {
+              ".write": "auth != null && root.child('bike/rooms/'+$code).child('meta').exists() && ((auth.uid === $u && !root.child('bike/rooms/'+$code).child('ban').child($u).exists()) || (root.child('bike/rooms/'+$code).child('meta/host').val() === auth.uid && !newData.exists()))",
+              ".validate": "newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 12"
+            }
+          },
+          "pos": {
+            ".read": "auth != null && root.child('bike/rooms/'+$code).child('m').child(auth.uid).exists()",
+            "$u": {
+              ".write": "auth != null && ((auth.uid === $u && root.child('bike/rooms/'+$code).child('m').child($u).exists()) || (!newData.exists() && (auth.uid === $u || root.child('bike/rooms/'+$code).child('meta/host').val() === auth.uid)))",
+              ".validate": "newData.child('at').val() === now"
+            }
+          },
+          "sig": {
+            "$to": {
+              ".read": "auth != null && auth.uid === $to",
+              "$from": {
+                ".write": "auth != null && ((auth.uid === $from && root.child('bike/rooms/'+$code).child('m').child($from).exists() && root.child('bike/rooms/'+$code).child('m').child($to).exists()) || (auth.uid === $to && !newData.exists()))",
+                "$k": {
+                  ".write": "auth != null && auth.uid === $to && !newData.exists()"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
