@@ -89,7 +89,7 @@ input{flex:1;accent-color:#ffcf2e;height:44px}
 <div id="credit">지도 © OpenStreetMap contributors</div>
 <script type="module">
 import {T,$,V,C,cl,mix,ss,phone,std,M4,Q,E} from './js/base.js';
-import {WEAR,RIDE,rider as rider0,compact,bindScene} from './js/rider.js';
+import {WEAR,RIDE,rider as rider0,compact,bindScene,tint} from './js/rider.js';
 import {buildWorld,MODE} from './js/world.js';
 import {together} from './js/together.js';
 import {makeBody} from './js/body.js';
@@ -145,8 +145,8 @@ const wear=o=>{me.kill();me=rider(o)};
 // ---------- 상점 ----------
 let shop=false,tab='ride',tr0=null;const list=()=>tab==='ride'?RIDE:WEAR;
 function draw(){$('mon').textContent=W.coin;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab);for(const b of document.querySelectorAll('[data-sex]'))b.setAttribute('aria-pressed',b.dataset.sex===W.sex);
-$('items').innerHTML=list().map(i=>`<button data-i="${i.id}" aria-pressed="${tr0[tab]===i.id}">${tab==='wear'?`<i style="background:linear-gradient(135deg,${i.j} 50%,${i.k} 50%)"></i>`:''}<b>${i.n}</b><span>${W[tab]===i.id?'사용 중':W.own.includes(i.id)?'보유':i.c+' 코인'}</span></button>`).join('');
-const c=list().find(i=>i.id===tr0[tab]),own=W.own.includes(c.id),b=$('buy');b.disabled=own?W[tab]===c.id:W.coin<c.c;b.textContent=own?(W[tab]===c.id?`${c.n} 사용 중`:`${c.n} 사용하기`):W.coin<c.c?`${c.c-W.coin} 코인 더 모으면 살 수 있어요`:`${c.n} 구입, ${c.c} 코인`}
+$('items').innerHTML=list().map(i=>`<button data-i="${i.id}" aria-pressed="${tr0[tab]===i.id}">${tab==='wear'?`<i style="background:linear-gradient(135deg,${i.j} 50%,${i.k} 50%)"></i>`:''}<b>${i.n}</b><span>${W[tab]===i.id?'사용 중':W.own.includes(i.id)?'보유':i.c.toLocaleString('ko')+' 코인'}</span></button>`).join('');
+const c=list().find(i=>i.id===tr0[tab]),own=W.own.includes(c.id),b=$('buy');b.disabled=own?W[tab]===c.id:W.coin<c.c;b.textContent=own?(W[tab]===c.id?`${c.n} 사용 중`:`${c.n} 사용하기`):W.coin<c.c?`${(c.c-W.coin).toLocaleString('ko')} 코인 더 모으면 살 수 있어요`:`${c.n} 구입, ${c.c.toLocaleString('ko')} 코인`}
 function open(q){shop=q;document.body.classList.toggle('shop',q);$('store').hidden=!q;if(q){tr0={sex:W.sex,wear:W.wear,ride:W.ride};draw()}else{wear(W);snap=true;TG.look()}fit()}
 $('items').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;tr0[tab]=b.dataset.i;wear(tr0);draw();$('items').querySelector(`[data-i="${b.dataset.i}"]`).focus({preventScroll:true})};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw();$('items').scrollTo(0,0)});
@@ -183,7 +183,7 @@ try{w=await buildWorld(sc,ren,say0,dir)}catch(e){say0('지도를 불러오지 �
 w.setMode(mode);for(let i=1;i<=qual;i++)w.quality(i);last=performance.now()/1000;busy=false;$('wait').hidden=true}
 let warm='';const prefetch=()=>{const d=INFO0[nextLeg()||nextOf(ck)].area;if(d!==w.dir&&warm!==d){warm=d;for(const f of['world.json','chunks.json','height.bin','coast.bin','far.bin'])fetch(d+'/'+f).then(r=>r.arrayBuffer()).catch(()=>{warm=''})}};
 const slope=q=>(at(q+12).p.y-at(q-4).p.y)/16;
-const setMode=k=>{mode=k;w?.setMode(k);$('tod').textContent=MODE[k].n;try{localStorage.setItem('busan-ride-tod',k)}catch(e){}};
+const setMode=k=>{mode=k;tint({day:1,sunset:.85,dusk:.5,night:.25}[k]);w?.setMode(k);$('tod').textContent=MODE[k].n;try{localStorage.setItem('busan-ride-tod',k)}catch(e){}};
 function step(dt,now){if(shop){show(now,dt);return}const nk=nextLeg();if(nk&&s>K.L-12){const b5=od>K.L*.5;if(b5){W.coin+=5;save()}const o={v,tm,leg:true,b5};SV[tour]={c:nk,s:6,tm:Math.round(tm),j:Math.round(skip),at:Date.now()};putSV();setCourse(nk,o);return}const tg=+$('ped').value;rpm+=((tg?tg+Math.sin(now*.7)*2:0)-rpm)*Math.min(1,dt*2);const sl=slope(s);v+=((s>=K.L-14&&!nk?0:Math.max(0,rpm*(.2+.047*res)*(1-sl*4.5))/3.6)-v)*Math.min(1,dt*.9);
 s=Math.min(K.L-8,s+v*dt);od+=v*dt;if(v>.3&&!done)tm+=dt;ph+=rpm/60*Math.PI*2*dt;wh+=v/.345*dt;if(!done&&!nk&&s>K.L-22){done=now;const b5=od>K.L*.5,rode=Math.max(0,total()-skip);if(b5){W.coin+=5;save()}delete SV[rideKey()];putSV();sumD+=rode;sumT+=tm;const nx=nextOf(ck),mn=t=>`${t>=3600?(t/3600|0)+'시간 ':''}${t/60%60|0}분 ${t%60|0}초`;$('fint').textContent=`${COURSE[ck].end} 도착!`;$('fins').textContent=`${b5?'+5 코인. ':''}이번 ${(rode/1000).toFixed(1)} km, ${mn(tm)}. 이어 달린 거리 ${(sumD/1000).toFixed(1)} km, ${mn(sumT)}${BD.cnt.l+BD.cnt.r?`. 기울이기 왼쪽 ${BD.cnt.l}번, 오른쪽 ${BD.cnt.r}번`:''}`;$('next').textContent=`다음: ${COURSE[nx].n} ${INFO0[nx].km.toFixed(1)} km`;$('fin').hidden=false}
 if(done){const left=Math.ceil(15-(now-done));$('finc').textContent=`${Math.max(0,left)}초 뒤 다음 코스로 넘어가요`;if(left<=0)go(nextOf(ck))}
