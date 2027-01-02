@@ -129,4 +129,6 @@ export function together(api){
   $('tgx').onclick=()=>show(false);
   addEventListener('pagehide',()=>{call?.close()});
   if(asked&&/^\d{6}$/.test(asked))setTimeout(()=>show(true),300);else asked=null;
-  return{show,frame,crew,leave,get open(){return open},get room(){return room},look:()=>{if(room&&db){const l=look();if(l.sex!==mine.sex||l.wear!==mine.wear||l.ride!==mine.ride){mine={...mine,...l};db.update(rp('m/'+me()),l).catch(()=>{})}}},_:{get db(){return db},get M(){return M},R,get call(){return call},act,enter,beside,tick,get code(){return code},get fr(){return fr},get req(){return req},get inv(){return inv},gap}}}
+  // 식구를 바꾸면 친구에게 보이는 이름과 모습도 그 사람 것으로 바꾼다(친구 번호는 기기마다 하나)
+  const who=n=>{if(n&&n!==name){name=n;store.set(NK,n);if(db)db.update(p('users/'+me()),{n}).catch(()=>{});if(room&&db&&mine){mine={...mine,n};db.update(rp('m/'+me()),{n}).catch(()=>{})}}};
+  return{show,frame,crew,leave,who,get open(){return open},get room(){return room},look:()=>{if(room&&db){const l=look();if(l.sex!==mine.sex||l.wear!==mine.wear||l.ride!==mine.ride){mine={...mine,...l};db.update(rp('m/'+me()),l).catch(()=>{})}}},_:{get db(){return db},get M(){return M},R,get call(){return call},act,enter,beside,tick,get code(){return code},get fr(){return fr},get req(){return req},get inv(){return inv},gap}}}
