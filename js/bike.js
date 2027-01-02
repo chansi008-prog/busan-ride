@@ -3,7 +3,7 @@
 const U=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb',sh=x=>{const u=String(x).toLowerCase().replace(/^0x/,'');return/^0000.{4}-0000-1000-8000-00805f9b34fb$/.test(u)?u.slice(4,8):u}; // 아이패드의 Bluefy는 '2A5B'처럼 짧은 대문자로 준다
 const STD=[0x1826,0x1816,0x1818],KNOWN=[...STD,0x1814,0x180a,0x180f,0x180d,0xfff0,0xffe0,0xffe5,0xfff5,0xfe59,0xfee0,0xfee7,0xffb0,0xffc0,0xffd0,0xff00,0xfe00,0xfd00,0xae00].map(U).concat(['6e400001-b5a3-f393-e0a9-e50e24dcca9e','49535343-fe7d-4ae5-8fa9-9fafd205e455','a026ee01-0a7d-4ab3-97fa-f1500f9feb8b','0bf669f1-45f2-11e7-9598-0800200c9a66']);
 const FRESH=4,hex=v=>[...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(x=>x.toString(16).padStart(2,'0')).join(' '),clock=()=>performance.now()/1000,wait=t=>new Promise(r=>setTimeout(r,t));
-export function makeBike({onChange}){
+export function makeBike({onChange,ver=''}){
   let dev=null,st='off',run=0,val={},prev={},range=null,lines=[],t0=0,last={},cnt={},std=false,seenRpm=false,tries=0,mul=1;
   const set=q=>{if(q!==st){st=q;log('# '+q);onChange(q)}};
   const log=s=>{lines.push((clock()-t0).toFixed(1)+'s '+s);if(lines.length>600)lines.splice(80,1)};
@@ -37,7 +37,7 @@ export function makeBike({onChange}){
     let d;try{d=await navigator.bluetooth.requestDevice(any?{acceptAllDevices:true,optionalServices:KNOWN}:{filters:STD.map(x=>({services:[U(x)]})),optionalServices:KNOWN})}
     catch(e){if(me===run){if(st!=='off')set('off');onChange(e.name==='NotFoundError'?'none':'fail')}return}
     if(me!==run)return;if(dev&&dev!==d)dev.gatt.disconnect();
-    dev=d;val={};range=null;seenRpm=false;lines=[];last={};cnt={};t0=clock();log('기기 '+(d.name||'이름 없음'));log(navigator.userAgent);set('load');
+    dev=d;val={};range=null;seenRpm=false;lines=[];last={};cnt={};t0=clock();log('게임 버전 '+ver);log('기기 '+(d.name||'이름 없음'));log(navigator.userAgent);set('load');
     if(!d._bk){d._bk=1;d.addEventListener('gattserverdisconnected',()=>{if(d===dev&&st!=='off'&&st!=='load'&&st!=='lost')again(run)})}
     try{await link(me)}catch(e){log('! '+e.message);if(me===run){run++;dev.gatt.disconnect();dev=null;set('off');onChange('fail')}}}
   // 끊기면 2분쯤 다시 이어 본다. 그동안 자전거는 천천히 멈춘다.
